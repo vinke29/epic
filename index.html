@@ -1,0 +1,1761 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Fortnite Discover</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;700;800;900&family=Barlow:wght@400;600;700&display=swap');
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --bg: #0a0e1a;
+      --card-radius: 12px;
+      --accent: #00d4ff;
+      --gold: #f5c518;
+      --purple: #7b2dff;
+    }
+
+    body {
+      background: var(--bg);
+      color: #fff;
+      font-family: 'Barlow', sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* ── TOP NAV ── */
+    .top-nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 32px;
+      background: linear-gradient(180deg, #000 0%, transparent 100%);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .nav-logo {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-weight: 900;
+      font-size: 28px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      background: linear-gradient(135deg, #00d4ff, #7b2dff);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .nav-tabs {
+      display: flex;
+      gap: 4px;
+      background: rgba(255,255,255,0.06);
+      border-radius: 40px;
+      padding: 4px;
+    }
+
+    .nav-tab {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-weight: 700;
+      font-size: 14px;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      padding: 8px 20px;
+      border-radius: 40px;
+      cursor: pointer;
+      color: rgba(255,255,255,0.55);
+      transition: all 0.2s;
+      border: none;
+      background: transparent;
+    }
+
+    .nav-tab:hover { color: #fff; background: rgba(255,255,255,0.08); }
+    .nav-tab.active {
+      background: #fff;
+      color: #0a0e1a;
+    }
+
+    .nav-right {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .vbucks {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(255,255,255,0.08);
+      border-radius: 20px;
+      padding: 6px 14px;
+      font-family: 'Barlow Condensed', sans-serif;
+      font-weight: 700;
+      font-size: 15px;
+    }
+
+    .vbucks-icon {
+      width: 18px; height: 18px;
+      background: linear-gradient(135deg, #00d4ff, #0080ff);
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 10px; font-weight: 900;
+    }
+
+    .avatar {
+      width: 36px; height: 36px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #7b2dff, #00d4ff);
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 700; font-size: 13px;
+      cursor: pointer;
+    }
+
+    /* ── SEARCH + CATEGORY ROW ── */
+    .toolbar {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 0 32px 20px;
+    }
+
+    .search-bar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: rgba(255,255,255,0.07);
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 10px;
+      padding: 10px 16px;
+      width: 260px;
+      cursor: text;
+    }
+
+    .search-bar span { color: rgba(255,255,255,0.35); font-size: 14px; }
+
+    .search-icon { font-size: 16px; opacity: 0.4; }
+
+    .filter-chips {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .chip {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-weight: 700;
+      font-size: 13px;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      padding: 7px 16px;
+      border-radius: 8px;
+      border: 1.5px solid rgba(255,255,255,0.15);
+      background: transparent;
+      color: rgba(255,255,255,0.6);
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .chip:hover { border-color: rgba(255,255,255,0.4); color: #fff; }
+    .chip.active {
+      background: #fff;
+      color: #0a0e1a;
+      border-color: #fff;
+    }
+
+    /* ── SECTION HEADER ── */
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 32px 14px;
+    }
+
+    .section-title {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-weight: 800;
+      font-size: 22px;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+    }
+
+    .see-all {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-weight: 700;
+      font-size: 13px;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      color: var(--accent);
+      cursor: pointer;
+      opacity: 0.8;
+      transition: opacity 0.15s;
+    }
+    .see-all:hover { opacity: 1; }
+
+    /* ── FEATURED ROW (horizontal scroll) ── */
+    .featured-row {
+      display: flex;
+      gap: 14px;
+      padding: 0 32px 28px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .featured-row::-webkit-scrollbar { display: none; }
+
+    /* ── MAIN GRID ── */
+    .grid-container {
+      padding: 0 32px 32px;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      grid-auto-rows: 200px;
+      gap: 14px;
+    }
+
+    /* Card spans */
+    .card-wide  { grid-column: span 2; }
+    .card-tall  { grid-row: span 2; }
+    .card-big   { grid-column: span 2; grid-row: span 2; }
+
+    /* ── BASE CARD ── */
+    .card {
+      border-radius: var(--card-radius);
+      overflow: hidden;
+      position: relative;
+      cursor: pointer;
+      transition: transform 0.2s, box-shadow 0.2s;
+      background: #111827;
+      flex-shrink: 0;
+    }
+
+    .card:hover {
+      transform: scale(1.025) translateY(-3px);
+      box-shadow: 0 20px 50px rgba(0,0,0,0.6);
+      z-index: 10;
+    }
+
+    .card:hover .card-overlay { opacity: 0.45; }
+
+    /* Featured card sizing */
+    .featured-card {
+      width: 300px;
+      height: 390px;
+    }
+
+    .card-bg {
+      position: absolute;
+      inset: 0;
+      background-size: cover;
+      background-position: center;
+      transition: transform 0.3s;
+    }
+
+    .card:hover .card-bg { transform: scale(1.04); }
+
+    .card-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, transparent 30%, rgba(0,0,0,0.85) 100%);
+      transition: opacity 0.2s;
+    }
+
+    .card-content {
+      position: absolute;
+      bottom: 0; left: 0; right: 0;
+      padding: 12px 14px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-family: 'Barlow Condensed', sans-serif;
+      font-weight: 800;
+      font-size: 10px;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      padding: 3px 8px;
+      border-radius: 4px;
+      margin-bottom: 6px;
+    }
+
+    .badge-new      { background: #22c55e; color: #fff; }
+    .badge-featured { background: var(--gold); color: #1a1000; }
+    .badge-hot      { background: #ef4444; color: #fff; }
+    .badge-epic     { background: var(--purple); color: #fff; }
+    .badge-official { background: var(--accent); color: #00141a; }
+
+    .card-title {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-weight: 800;
+      font-size: 17px;
+      line-height: 1.1;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      text-shadow: 0 2px 6px rgba(0,0,0,0.8);
+    }
+
+    .card-tall .card-title,
+    .card-big  .card-title,
+    .featured-card .card-title { font-size: 22px; }
+
+    .card-meta {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 5px;
+    }
+
+    .card-creator {
+      font-size: 12px;
+      color: rgba(255,255,255,0.55);
+      font-weight: 600;
+    }
+
+    .card-players {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 11px;
+      font-weight: 700;
+      color: rgba(255,255,255,0.7);
+      margin-left: auto;
+    }
+
+    .dot { width: 6px; height: 6px; border-radius: 50%; background: #22c55e; }
+
+    /* ── CARD COLORS / BG PATTERNS ── */
+    .bg-br       { background: linear-gradient(135deg, #1a3a1a 0%, #0d2a0d 50%, #0a1f0a 100%); }
+    .bg-racing   { background: linear-gradient(135deg, #1a0a2e 0%, #2d0a4e 50%, #0a0a1e 100%); }
+    .bg-creative { background: linear-gradient(135deg, #0a1e3e 0%, #0a2a5e 50%, #020a20 100%); }
+    .bg-zero     { background: linear-gradient(135deg, #1a0000 0%, #3a0000 50%, #0a0000 100%); }
+    .bg-rocket   { background: linear-gradient(135deg, #0a1a0a 0%, #0a2e0a 50%, #050a05 100%); }
+    .bg-box      { background: linear-gradient(135deg, #1a1a00 0%, #2e2e00 50%, #0a0a00 100%); }
+    .bg-zone     { background: linear-gradient(135deg, #001a1a 0%, #002e3a 50%, #000a10 100%); }
+    .bg-arena    { background: linear-gradient(135deg, #1a0a00 0%, #3a1a00 50%, #0a0500 100%); }
+    .bg-party    { background: linear-gradient(135deg, #1a001a 0%, #2e002e 50%, #0a000a 100%); }
+    .bg-reload   { background: linear-gradient(135deg, #00101a 0%, #001a2e 50%, #00050a 100%); }
+    .bg-lego     { background: linear-gradient(135deg, #1a1000 0%, #2e2000 50%, #0a0800 100%); }
+    .bg-music    { background: linear-gradient(135deg, #0a001a 0%, #1a003a 50%, #04000a 100%); }
+
+    /* SVG icons inside cards as decoration */
+    .card-icon {
+      position: absolute;
+      top: 50%; left: 50%;
+      transform: translate(-50%, -60%);
+      font-size: 64px;
+      opacity: 0.12;
+      pointer-events: none;
+      filter: blur(1px);
+    }
+
+    .card-tall .card-icon,
+    .card-big  .card-icon { font-size: 100px; }
+
+    /* ── PLAY BUTTON OVERLAY ── */
+    .play-btn {
+      position: absolute;
+      top: 12px; right: 12px;
+      width: 34px; height: 34px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.15);
+      backdrop-filter: blur(6px);
+      border: 1.5px solid rgba(255,255,255,0.25);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 12px;
+      opacity: 0;
+      transition: opacity 0.2s;
+    }
+
+    .card:hover .play-btn { opacity: 1; }
+
+    /* ── ISLAND CODE ── */
+    .island-code {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 11px;
+      font-weight: 600;
+      color: rgba(255,255,255,0.35);
+      letter-spacing: 0.5px;
+      margin-top: 2px;
+    }
+
+    /* ── RATING STARS ── */
+    .rating {
+      font-size: 10px;
+      color: var(--gold);
+      letter-spacing: -1px;
+    }
+
+    /* ── BOTTOM NAV ── */
+    .bottom-bar {
+      position: fixed;
+      bottom: 0; left: 0; right: 0;
+      background: linear-gradient(0deg, #000 0%, transparent 100%);
+      padding: 12px 32px 20px;
+      display: flex;
+      justify-content: center;
+      gap: 6px;
+      pointer-events: none;
+    }
+
+    .bottom-btn {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-weight: 700;
+      font-size: 13px;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      padding: 10px 28px;
+      border-radius: 8px;
+      cursor: pointer;
+      pointer-events: all;
+      border: none;
+      transition: all 0.15s;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #00d4ff, #0070ff);
+      color: #fff;
+    }
+    .btn-primary:hover { filter: brightness(1.1); }
+
+    .btn-secondary {
+      background: rgba(255,255,255,0.1);
+      color: rgba(255,255,255,0.7);
+      border: 1.5px solid rgba(255,255,255,0.15);
+    }
+    .btn-secondary:hover { background: rgba(255,255,255,0.16); color: #fff; }
+
+    /* ── TOOLTIP on hover ── */
+    .card::after {
+      content: attr(data-tooltip);
+      position: absolute;
+      top: 12px; left: 12px;
+      background: rgba(0,0,0,0.7);
+      backdrop-filter: blur(8px);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 4px 8px;
+      border-radius: 6px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s;
+      white-space: nowrap;
+      max-width: 200px;
+    }
+
+    /* ── MODAL ── */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.75);
+      backdrop-filter: blur(10px);
+      z-index: 200;
+      display: none;
+      align-items: center;
+      justify-content: center;
+    }
+    .modal-overlay.open { display: flex; }
+
+    .modal {
+      background: #111827;
+      border-radius: 18px;
+      width: 480px;
+      overflow: hidden;
+      box-shadow: 0 30px 80px rgba(0,0,0,0.8);
+      animation: modalIn 0.2s ease;
+    }
+
+    @keyframes modalIn {
+      from { transform: scale(0.92); opacity: 0; }
+      to   { transform: scale(1);    opacity: 1; }
+    }
+
+    .modal-hero {
+      height: 220px;
+      position: relative;
+    }
+
+    .modal-hero-bg {
+      position: absolute;
+      inset: 0;
+      background-size: cover;
+      background-position: center;
+    }
+
+    .modal-hero-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, transparent 40%, #111827 100%);
+    }
+
+    .modal-close {
+      position: absolute;
+      top: 12px; right: 12px;
+      width: 32px; height: 32px;
+      border-radius: 50%;
+      background: rgba(0,0,0,0.5);
+      border: none;
+      color: #fff;
+      font-size: 16px;
+      cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+    }
+
+    .modal-body {
+      padding: 0 24px 24px;
+    }
+
+    .modal-title {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-weight: 900;
+      font-size: 28px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 4px;
+    }
+
+    .modal-sub {
+      color: rgba(255,255,255,0.5);
+      font-size: 13px;
+      margin-bottom: 16px;
+    }
+
+    .modal-tags {
+      display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 16px;
+    }
+
+    .modal-tag {
+      background: rgba(255,255,255,0.08);
+      border-radius: 6px;
+      padding: 4px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      color: rgba(255,255,255,0.6);
+    }
+
+    .modal-desc {
+      font-size: 14px;
+      color: rgba(255,255,255,0.65);
+      line-height: 1.6;
+      margin-bottom: 20px;
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 10px;
+    }
+
+    .modal-play {
+      flex: 1;
+      padding: 14px;
+      background: linear-gradient(135deg, #00d4ff, #0070ff);
+      border: none;
+      border-radius: 10px;
+      color: #fff;
+      font-family: 'Barlow Condensed', sans-serif;
+      font-weight: 800;
+      font-size: 16px;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: filter 0.15s;
+    }
+    .modal-play:hover { filter: brightness(1.1); }
+
+    .modal-fav {
+      padding: 14px 18px;
+      background: rgba(255,255,255,0.08);
+      border: 1.5px solid rgba(255,255,255,0.15);
+      border-radius: 10px;
+      color: #fff;
+      font-size: 18px;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    .modal-fav:hover { background: rgba(255,255,255,0.14); }
+
+    /* ══════════════════ IDEAS TAB STYLES ══════════════════ */
+
+    .ideas-tab {
+      background: linear-gradient(135deg, rgba(123,45,255,0.25), rgba(0,212,255,0.15)) !important;
+      border: 1px solid rgba(123,45,255,0.4) !important;
+      color: rgba(255,255,255,0.85) !important;
+    }
+    .ideas-tab.active {
+      background: linear-gradient(135deg, #7b2dff, #00d4ff) !important;
+      color: #fff !important;
+      border-color: transparent !important;
+    }
+
+    .ideas-page {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 12px 32px 40px;
+    }
+
+    /* Hero */
+    .ideas-hero {
+      padding: 32px 0 36px;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+      margin-bottom: 36px;
+    }
+    .ideas-hero-label {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-weight: 700;
+      font-size: 12px;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: #7b2dff;
+      margin-bottom: 10px;
+    }
+    .ideas-hero-title {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-weight: 900;
+      font-size: 42px;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      line-height: 1;
+      background: linear-gradient(135deg, #fff 40%, rgba(255,255,255,0.6));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 14px;
+    }
+    .ideas-hero-sub {
+      font-size: 15px;
+      color: rgba(255,255,255,0.5);
+      line-height: 1.6;
+      max-width: 680px;
+    }
+
+    /* Section title */
+    .ideas-section-title {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-weight: 800;
+      font-size: 13px;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: rgba(255,255,255,0.35);
+      margin-bottom: 16px;
+    }
+
+    /* A·E·S grid */
+    .aes-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+    .aes-card {
+      border-radius: 12px;
+      padding: 18px 16px;
+      position: relative;
+      overflow: hidden;
+    }
+    .aes-a    { background: linear-gradient(135deg, rgba(0,212,255,0.12), rgba(0,112,255,0.08)); border: 1px solid rgba(0,212,255,0.2); }
+    .aes-e    { background: linear-gradient(135deg, rgba(34,197,94,0.12), rgba(0,150,60,0.08)); border: 1px solid rgba(34,197,94,0.2); }
+    .aes-s    { background: linear-gradient(135deg, rgba(245,197,24,0.12), rgba(200,150,0,0.08)); border: 1px solid rgba(245,197,24,0.2); }
+    .aes-soph { background: linear-gradient(135deg, rgba(123,45,255,0.12), rgba(80,0,200,0.08)); border: 1px solid rgba(123,45,255,0.2); }
+    .aes-letter {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-weight: 900;
+      font-size: 36px;
+      line-height: 1;
+      margin-bottom: 6px;
+    }
+    .aes-a .aes-letter    { color: #00d4ff; }
+    .aes-e .aes-letter    { color: #22c55e; }
+    .aes-s .aes-letter    { color: #f5c518; }
+    .aes-soph .aes-letter { color: #7b2dff; font-size: 28px; }
+    .aes-name {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-weight: 700;
+      font-size: 14px;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      color: rgba(255,255,255,0.85);
+      margin-bottom: 6px;
+    }
+    .aes-desc {
+      font-size: 12px;
+      color: rgba(255,255,255,0.45);
+      line-height: 1.5;
+    }
+
+    /* Pipeline */
+    .pipeline-row {
+      display: flex;
+      align-items: center;
+      gap: 0;
+      background: rgba(255,255,255,0.03);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 12px;
+      padding: 16px 20px;
+      margin-bottom: 8px;
+    }
+    .pipeline-step {
+      flex: 1;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+    }
+    .ps-num {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-weight: 900;
+      font-size: 22px;
+      color: rgba(255,255,255,0.15);
+      line-height: 1;
+      flex-shrink: 0;
+    }
+    .ps-text {
+      font-size: 12px;
+      color: rgba(255,255,255,0.5);
+      line-height: 1.5;
+    }
+    .ps-text strong { color: rgba(255,255,255,0.8); }
+    .ps-arrow {
+      font-size: 18px;
+      color: rgba(255,255,255,0.15);
+      padding: 0 12px;
+      flex-shrink: 0;
+    }
+
+    /* Gaps */
+    .gaps-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .gap-pill {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-weight: 700;
+      font-size: 12px;
+      letter-spacing: 0.3px;
+      padding: 6px 12px;
+      border-radius: 6px;
+    }
+    .gap-red    { background: rgba(239,68,68,0.15); border: 1px solid rgba(239,68,68,0.3); color: #fca5a5; }
+    .gap-orange { background: rgba(249,115,22,0.15); border: 1px solid rgba(249,115,22,0.3); color: #fdba74; }
+    .gap-yellow { background: rgba(245,197,24,0.12); border: 1px solid rgba(245,197,24,0.25); color: #fde68a; }
+
+    /* Idea cards */
+    .idea-card {
+      display: flex;
+      margin-bottom: 16px;
+      background: rgba(255,255,255,0.03);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 14px;
+      overflow: hidden;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .idea-card:hover {
+      border-color: rgba(255,255,255,0.14);
+      box-shadow: 0 8px 40px rgba(0,0,0,0.4);
+    }
+    .idea-accent {
+      width: 4px;
+      flex-shrink: 0;
+    }
+    .idea-inner {
+      flex: 1;
+      padding: 0;
+    }
+
+    /* Idea header (clickable) */
+    .idea-header {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      padding: 22px 24px;
+      cursor: pointer;
+      user-select: none;
+    }
+    .idea-header:hover { background: rgba(255,255,255,0.02); }
+    .idea-num {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-weight: 900;
+      font-size: 48px;
+      line-height: 1;
+      opacity: 0.7;
+      flex-shrink: 0;
+      width: 56px;
+      text-align: right;
+    }
+    .idea-header-text { flex: 1; }
+    .idea-title {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-weight: 800;
+      font-size: 22px;
+      letter-spacing: 0.3px;
+      text-transform: uppercase;
+      color: #fff;
+      margin-bottom: 4px;
+    }
+    .idea-tagline {
+      font-size: 13px;
+      color: rgba(255,255,255,0.45);
+      font-style: normal;
+    }
+    .idea-tagline em { color: rgba(255,255,255,0.7); font-style: italic; }
+    .idea-chevron {
+      font-size: 20px;
+      color: rgba(255,255,255,0.3);
+      transition: transform 0.2s;
+      flex-shrink: 0;
+    }
+    .idea-header.collapsed .idea-chevron { transform: rotate(-90deg); }
+
+    /* Idea body */
+    .idea-body {
+      padding: 0 24px 24px 98px;
+      display: none;
+    }
+    .idea-body.open { display: block; }
+
+    .idea-block {
+      margin-bottom: 18px;
+      padding: 16px 18px;
+      border-radius: 10px;
+    }
+    .gap-block      { background: rgba(239,68,68,0.06); border-left: 3px solid rgba(239,68,68,0.4); }
+    .proposal-block { background: rgba(255,255,255,0.04); border-left: 3px solid rgba(255,255,255,0.15); }
+    .why-block      { background: rgba(34,197,94,0.06); border-left: 3px solid rgba(34,197,94,0.3); }
+
+    .idea-block-label {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-weight: 800;
+      font-size: 11px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: rgba(255,255,255,0.35);
+      margin-bottom: 8px;
+    }
+    .idea-block p, .idea-block ul {
+      font-size: 14px;
+      color: rgba(255,255,255,0.65);
+      line-height: 1.65;
+    }
+    .idea-block ul {
+      padding-left: 18px;
+      margin-top: 8px;
+    }
+    .idea-block ul li { margin-bottom: 6px; }
+    .idea-block strong { color: rgba(255,255,255,0.9); font-weight: 600; }
+    .idea-block code {
+      font-family: monospace;
+      background: rgba(255,255,255,0.08);
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-size: 13px;
+      color: #00d4ff;
+    }
+    .idea-block sup { font-size: 9px; }
+
+    .idea-quote {
+      margin-top: 8px;
+      padding: 14px 18px;
+      border-radius: 10px;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.08);
+      font-size: 14px;
+      font-style: italic;
+      color: rgba(255,255,255,0.5);
+      line-height: 1.6;
+    }
+    .idea-quote em { color: rgba(255,255,255,0.8); }
+
+    /* ── MINIMAL IDEA BODY ── */
+    .isec { margin-bottom: 18px; }
+    .isec-label {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-weight: 800; font-size: 10px;
+      letter-spacing: 3px; text-transform: uppercase;
+      color: rgba(255,255,255,0.28); margin-bottom: 8px;
+    }
+    .isec-p { font-size: 14px; color: rgba(255,255,255,0.58); line-height: 1.6; margin: 0; }
+    .isec-list { list-style: none; padding: 0; margin: 0; }
+    .isec-list li {
+      font-size: 14px; color: rgba(255,255,255,0.58);
+      line-height: 1.5; padding: 4px 0 4px 18px; position: relative;
+    }
+    .isec-list li::before { content: '–'; position: absolute; left: 0; color: rgba(255,255,255,0.22); }
+    .isec-list li strong { color: rgba(255,255,255,0.82); font-weight: 600; }
+    .iex {
+      font-size: 13px; font-style: italic;
+      color: rgba(255,255,255,0.35);
+      border-left: 2px solid rgba(255,255,255,0.1);
+      padding: 8px 14px; margin-bottom: 18px; line-height: 1.5;
+    }
+
+    /* ── EXPERIMENT FRAMEWORK ── */
+    .exp-framework {
+      margin-top: 22px;
+      padding-top: 22px;
+      border-top: 1px solid rgba(255,255,255,0.07);
+    }
+    .exp-label {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-family: 'Barlow Condensed', sans-serif;
+      font-weight: 800;
+      font-size: 10px;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: rgba(255,255,255,0.22);
+      margin-bottom: 14px;
+    }
+    .exp-label::before { content: '⚗'; font-size: 13px; letter-spacing: 0; }
+    .exp-hypothesis {
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.07);
+      border-radius: 10px;
+      padding: 14px 16px;
+      margin-bottom: 12px;
+    }
+    .exp-block-label {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-weight: 800;
+      font-size: 9px;
+      letter-spacing: 2.5px;
+      text-transform: uppercase;
+      color: rgba(255,255,255,0.25);
+      margin-bottom: 7px;
+    }
+    .exp-hyp-text {
+      font-size: 13px;
+      color: rgba(255,255,255,0.6);
+      line-height: 1.65;
+    }
+    .exp-hyp-text strong { color: rgba(255,255,255,0.88); font-weight: 600; }
+    .exp-metrics { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .exp-primary {
+      background: rgba(0,212,255,0.06);
+      border: 1px solid rgba(0,212,255,0.15);
+      border-radius: 10px;
+      padding: 14px 16px;
+    }
+    .exp-primary .exp-block-label { color: #00d4ff; }
+    .exp-secondary {
+      background: rgba(255,255,255,0.03);
+      border: 1px solid rgba(255,255,255,0.07);
+      border-radius: 10px;
+      padding: 14px 16px;
+    }
+    .exp-metric-name {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-weight: 700;
+      font-size: 15px;
+      color: rgba(255,255,255,0.85);
+      line-height: 1.3;
+      margin-bottom: 5px;
+    }
+    .exp-metric-why { font-size: 11px; color: rgba(255,255,255,0.35); line-height: 1.45; }
+    .exp-sec-list { list-style: none; padding: 0; margin: 0; }
+    .exp-sec-list li {
+      font-size: 12px;
+      color: rgba(255,255,255,0.45);
+      line-height: 1.5;
+      padding: 5px 0;
+      border-bottom: 1px solid rgba(255,255,255,0.05);
+      display: flex;
+      gap: 7px;
+      align-items: baseline;
+    }
+    .exp-sec-list li:last-child { border-bottom: none; padding-bottom: 0; }
+    .exp-sec-list li::before { content: '↗'; color: rgba(255,255,255,0.18); flex-shrink:0; font-size:10px; }
+    .exp-sec-list li strong { color: rgba(255,255,255,0.7); font-weight: 600; }
+  </style>
+</head>
+<body>
+
+<!-- TOP NAV -->
+<nav class="top-nav">
+  <div class="nav-logo">Fortnite</div>
+  <div class="nav-tabs">
+    <button class="nav-tab">Play</button>
+    <button class="nav-tab active" data-page="discover">Discover</button>
+    <button class="nav-tab">My Island</button>
+    <button class="nav-tab">Quests</button>
+    <button class="nav-tab">Battle Pass</button>
+    <button class="nav-tab">Item Shop</button>
+    <button class="nav-tab ideas-tab" data-page="ideas">✦ My Ideas</button>
+  </div>
+  <div class="nav-right">
+    <div class="vbucks">
+      <div class="vbucks-icon">V</div>
+      13,500
+    </div>
+    <div class="avatar">P1</div>
+  </div>
+</nav>
+
+<div id="page-discover">
+<!-- FILTER ROW -->
+<div class="toolbar">
+  <div class="search-bar">
+    <span class="search-icon">🔍</span>
+    <span>Search islands, creators…</span>
+  </div>
+  <div class="filter-chips">
+    <button class="chip active" onclick="setChip(this)">All</button>
+    <button class="chip" onclick="setChip(this)">Battle Royale</button>
+    <button class="chip" onclick="setChip(this)">Zero Build</button>
+    <button class="chip" onclick="setChip(this)">Team Fights</button>
+    <button class="chip" onclick="setChip(this)">Racing</button>
+    <button class="chip" onclick="setChip(this)">Creative</button>
+    <button class="chip" onclick="setChip(this)">LEGO</button>
+    <button class="chip" onclick="setChip(this)">Music</button>
+  </div>
+</div>
+
+<!-- FEATURED -->
+<div class="section-header">
+  <div class="section-title">⭐ Featured</div>
+  <div class="see-all">See All →</div>
+</div>
+<div class="featured-row">
+
+  <div class="card featured-card" onclick="openModal(this)"
+    data-title="Battle Royale" data-creator="Epic Games" data-desc="100 players drop onto the island. Build, fight, survive — be the last one standing. The storm closes in. Can you handle the pressure?" data-tags="Battle Royale,100 Players,Build" data-bg="br">
+    <div class="card-bg bg-br"></div>
+    <div class="card-icon">🏆</div>
+    <div class="card-overlay"></div>
+    <div class="play-btn">▶</div>
+    <div class="card-content">
+      <div class="badge badge-official">Official</div>
+      <div class="card-title">Battle Royale</div>
+      <div class="card-meta">
+        <span class="card-creator">by Epic Games</span>
+        <span class="card-players"><span class="dot"></span> 2.4M</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="card featured-card" onclick="openModal(this)"
+    data-title="Zero Build" data-creator="Epic Games" data-desc="Pure gunplay. No building allowed. Test your aim and movement in the ultimate no-build experience." data-tags="Zero Build,100 Players,No Build" data-bg="zero">
+    <div class="card-bg bg-zero"></div>
+    <div class="card-icon">🎯</div>
+    <div class="card-overlay"></div>
+    <div class="play-btn">▶</div>
+    <div class="card-content">
+      <div class="badge badge-hot">Hot</div>
+      <div class="card-title">Zero Build</div>
+      <div class="card-meta">
+        <span class="card-creator">by Epic Games</span>
+        <span class="card-players"><span class="dot"></span> 1.8M</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="card featured-card" onclick="openModal(this)"
+    data-title="Rocket Racing" data-creator="Psyonix" data-desc="Race through high-speed tracks with rocket-powered cars. Drift, boost, and fly your way to victory." data-tags="Racing,Vehicles,Multiplayer" data-bg="racing">
+    <div class="card-bg bg-racing"></div>
+    <div class="card-icon">🚀</div>
+    <div class="card-overlay"></div>
+    <div class="play-btn">▶</div>
+    <div class="card-content">
+      <div class="badge badge-featured">Featured</div>
+      <div class="card-title">Rocket Racing</div>
+      <div class="card-meta">
+        <span class="card-creator">by Psyonix</span>
+        <span class="card-players"><span class="dot"></span> 412K</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="card featured-card" onclick="openModal(this)"
+    data-title="LEGO Fortnite" data-creator="Epic Games" data-desc="Build, craft, and survive in a massive open-world sandbox made entirely of LEGO bricks. Explore, gather resources, and create anything." data-tags="LEGO,Survival,Crafting,Open World" data-bg="lego">
+    <div class="card-bg bg-lego"></div>
+    <div class="card-icon">🧱</div>
+    <div class="card-overlay"></div>
+    <div class="play-btn">▶</div>
+    <div class="card-content">
+      <div class="badge badge-new">New</div>
+      <div class="card-title">LEGO Fortnite</div>
+      <div class="card-meta">
+        <span class="card-creator">by Epic Games</span>
+        <span class="card-players"><span class="dot"></span> 890K</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="card featured-card" onclick="openModal(this)"
+    data-title="Festival" data-creator="Harmonix" data-desc="Play along to your favorite songs, hit every note, and rock the crowd. Solo or band — the stage is yours." data-tags="Music,Rhythm,Festival" data-bg="music">
+    <div class="card-bg bg-music"></div>
+    <div class="card-icon">🎸</div>
+    <div class="card-overlay"></div>
+    <div class="play-btn">▶</div>
+    <div class="card-content">
+      <div class="badge badge-epic">Epic Pick</div>
+      <div class="card-title">Festival</div>
+      <div class="card-meta">
+        <span class="card-creator">by Harmonix</span>
+        <span class="card-players"><span class="dot"></span> 220K</span>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- MAIN GRID -->
+<div class="section-header">
+  <div class="section-title">🕹 Popular Right Now</div>
+  <div class="see-all">See All →</div>
+</div>
+<div class="grid-container">
+
+  <!-- Big card -->
+  <div class="card card-big" onclick="openModal(this)"
+    data-title="Box Fights" data-creator="FortniteProHub" data-desc="1v1 box fights in close-quarters combat. Practice your mechanics, editing, and close-range aim in this iconic creative map." data-tags="PvP,Box Fight,Mechanics,1v1" data-bg="box">
+    <div class="card-bg bg-box"></div>
+    <div class="card-icon">📦</div>
+    <div class="card-overlay"></div>
+    <div class="play-btn">▶</div>
+    <div class="card-content">
+      <div class="badge badge-hot">🔥 Trending</div>
+      <div class="card-title">Box Fights</div>
+      <div class="card-meta">
+        <span class="card-creator">by FortniteProHub</span>
+        <span class="card-players"><span class="dot"></span> 98K</span>
+      </div>
+      <div class="island-code">5765-9374-3391</div>
+    </div>
+  </div>
+
+  <!-- Tall card -->
+  <div class="card card-tall" onclick="openModal(this)"
+    data-title="Zone Wars" data-creator="TBNRKenworth" data-desc="Simulate endgame zone scenarios. Master storm surge, positioning, and late-game fights to prepare for competitive play." data-tags="Zone Wars,Competitive,Endgame" data-bg="zone">
+    <div class="card-bg bg-zone"></div>
+    <div class="card-icon">⚡</div>
+    <div class="card-overlay"></div>
+    <div class="play-btn">▶</div>
+    <div class="card-content">
+      <div class="badge badge-featured">Featured</div>
+      <div class="card-title">Zone Wars</div>
+      <div class="card-meta">
+        <span class="card-creator">by TBNRKenworth</span>
+        <span class="card-players"><span class="dot"></span> 74K</span>
+      </div>
+      <div class="island-code">3958-5826-2439</div>
+    </div>
+  </div>
+
+  <!-- 2 stacked regular -->
+  <div class="card" onclick="openModal(this)"
+    data-title="Party Royale" data-creator="Epic Games" data-desc="The No Sweat zone. Hang out, watch live events, play mini-games, and vibe with friends." data-tags="Social,Casual,Party" data-bg="party">
+    <div class="card-bg bg-party"></div>
+    <div class="card-icon">🎉</div>
+    <div class="card-overlay"></div>
+    <div class="play-btn">▶</div>
+    <div class="card-content">
+      <div class="badge badge-new">Event</div>
+      <div class="card-title">Party Royale</div>
+      <div class="card-meta">
+        <span class="card-creator">by Epic Games</span>
+        <span class="card-players"><span class="dot"></span> 55K</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="card" onclick="openModal(this)"
+    data-title="Reload" data-creator="Epic Games" data-desc="Smaller map, faster respawns, non-stop action. Eliminated? Respawn if your squad is still alive." data-tags="Respawn,Squad,Fast Paced" data-bg="reload">
+    <div class="card-bg bg-reload"></div>
+    <div class="card-icon">♻️</div>
+    <div class="card-overlay"></div>
+    <div class="play-btn">▶</div>
+    <div class="card-content">
+      <div class="badge badge-official">Official</div>
+      <div class="card-title">Reload</div>
+      <div class="card-meta">
+        <span class="card-creator">by Epic Games</span>
+        <span class="card-players"><span class="dot"></span> 310K</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Wide card -->
+  <div class="card card-wide" onclick="openModal(this)"
+    data-title="Rocket League Racing" data-creator="Psyonix" data-desc="Rocket-powered cars, aerial acrobatics, and blistering top speeds. Race the best drivers in the world." data-tags="Racing,Rocket,Vehicles,Competitive" data-bg="racing">
+    <div class="card-bg bg-racing"></div>
+    <div class="card-icon">🏎️</div>
+    <div class="card-overlay"></div>
+    <div class="play-btn">▶</div>
+    <div class="card-content">
+      <div class="badge badge-featured">Featured</div>
+      <div class="card-title">Rocket Racing — Grand Prix</div>
+      <div class="card-meta">
+        <span class="card-creator">by Psyonix</span>
+        <span class="card-players"><span class="dot"></span> 88K</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3 regular cards -->
+  <div class="card" onclick="openModal(this)"
+    data-title="Creative 2.0 Hub" data-creator="FoxCreative" data-desc="Your gateway to the best community-made experiences. Discover hidden gems and upcoming creative maps." data-tags="Creative,Hub,Community" data-bg="creative">
+    <div class="card-bg bg-creative"></div>
+    <div class="card-icon">🎨</div>
+    <div class="card-overlay"></div>
+    <div class="play-btn">▶</div>
+    <div class="card-content">
+      <div class="badge badge-new">New</div>
+      <div class="card-title">Creative Hub 2.0</div>
+      <div class="card-meta">
+        <span class="card-creator">by FoxCreative</span>
+        <span class="card-players"><span class="dot"></span> 12K</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="card" onclick="openModal(this)"
+    data-title="Arena Ranked" data-creator="Epic Games" data-desc="Prove yourself in ranked competitive play. Earn points, climb divisions, and reach Champion League." data-tags="Ranked,Competitive,Arena" data-bg="arena">
+    <div class="card-bg bg-arena"></div>
+    <div class="card-icon">🥇</div>
+    <div class="card-overlay"></div>
+    <div class="play-btn">▶</div>
+    <div class="card-content">
+      <div class="badge badge-epic">Ranked</div>
+      <div class="card-title">Arena Ranked</div>
+      <div class="card-meta">
+        <span class="card-creator">by Epic Games</span>
+        <span class="card-players"><span class="dot"></span> 185K</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="card" onclick="openModal(this)"
+    data-title="Rocket League Rumble" data-creator="Psyonix" data-desc="Chaotic power-ups, crazy rules — Rumble mode is Rocket League turned up to 11. Total mayhem, maximum fun." data-tags="Rumble,Power-Ups,Casual" data-bg="rocket">
+    <div class="card-bg bg-rocket"></div>
+    <div class="card-icon">💥</div>
+    <div class="card-overlay"></div>
+    <div class="play-btn">▶</div>
+    <div class="card-content">
+      <div class="badge badge-hot">Hot</div>
+      <div class="card-title">Rumble Mode</div>
+      <div class="card-meta">
+        <span class="card-creator">by Psyonix</span>
+        <span class="card-players"><span class="dot"></span> 41K</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="card" onclick="openModal(this)"
+    data-title="Festival Stage" data-creator="Harmonix" data-desc="Jump on stage and shred guitar, bass, drums or sing lead vocals. Earn crowd XP and unlock exclusive cosmetics." data-tags="Music,Festival,Rhythm" data-bg="music">
+    <div class="card-bg bg-music"></div>
+    <div class="card-icon">🎵</div>
+    <div class="card-overlay"></div>
+    <div class="play-btn">▶</div>
+    <div class="card-content">
+      <div class="badge badge-featured">Featured</div>
+      <div class="card-title">Festival Stage</div>
+      <div class="card-meta">
+        <span class="card-creator">by Harmonix</span>
+        <span class="card-players"><span class="dot"></span> 67K</span>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- BOTTOM BAR -->
+<div style="height: 70px;"></div>
+<div class="bottom-bar">
+  <button class="bottom-btn btn-secondary">◀ Back</button>
+  <button class="bottom-btn btn-primary">Play Selected</button>
+</div>
+</div><!-- /page-discover -->
+
+<!-- ═══════════════════════════════════════════════ IDEAS PAGE ═══ -->
+<div id="page-ideas" style="display:none;">
+  <div class="ideas-page">
+
+    <!-- PAGE TITLE -->
+    <div class="ideas-hero">
+      <div class="ideas-hero-label">Interview Prep</div>
+      <div class="ideas-hero-title">Discover Feed — Personalization Research</div>
+      <div class="ideas-hero-sub">5 proposals for improving Fortnite's island recommendation system, grounded in the current A·E·S framework and documented creator/player pain points.</div>
+    </div>
+
+    <!-- HOW IT WORKS -->
+    <div class="ideas-section-title">How the Current System Works</div>
+    <div class="aes-grid">
+      <div class="aes-card aes-a">
+        <div class="aes-letter">A</div>
+        <div class="aes-name">Attraction</div>
+        <div class="aes-desc">Impression-to-click rate (CTR). Does the thumbnail and title pull players in before they scroll past?</div>
+      </div>
+      <div class="aes-card aes-e">
+        <div class="aes-letter">E</div>
+        <div class="aes-name">Engagement</div>
+        <div class="aes-desc">Active minutes played. Idle time (no input for 60s) is excluded. Measures whether players stay.</div>
+      </div>
+      <div class="aes-card aes-s">
+        <div class="aes-letter">S</div>
+        <div class="aes-name">Satisfaction</div>
+        <div class="aes-desc">Post-session ratings, favorites, and friend recommendations. Measures whether players loved it.</div>
+      </div>
+      <div class="aes-card aes-soph">
+        <div class="aes-letter">⚙</div>
+        <div class="aes-name">Sophistication Score</div>
+        <div class="aes-desc">Z-score across Verse code complexity, novel device usage, and dev effort over 30 days. Gates which new islands get tested first.</div>
+      </div>
+    </div>
+
+    <div class="pipeline-row">
+      <div class="pipeline-step">
+        <div class="ps-num">1</div>
+        <div class="ps-text">Island published → <strong>Sophistication Score</strong> calculated → added to test queue</div>
+      </div>
+      <div class="ps-arrow">→</div>
+      <div class="pipeline-step">
+        <div class="ps-num">2</div>
+        <div class="ps-text"><strong>50K impressions</strong> delivered in 20–60 min. A·E·S measured during window.</div>
+      </div>
+      <div class="ps-arrow">→</div>
+      <div class="pipeline-step">
+        <div class="ps-num">3</div>
+        <div class="ps-text">Strong performers earn <strong>more exposure</strong>. Rows populated by player count, party %, return rate.</div>
+      </div>
+      <div class="ps-arrow">→</div>
+      <div class="pipeline-step">
+        <div class="ps-num">4</div>
+        <div class="ps-text"><strong>For You</strong> row uses individual play history + recently played. Friend recommendations surface first.</div>
+      </div>
+    </div>
+
+    <!-- KNOWN GAPS -->
+    <div class="ideas-section-title" style="margin-top:40px;">Documented Gaps &amp; Weaknesses</div>
+    <div class="gaps-row">
+      <div class="gap-pill gap-red">Rotation stagnation — same maps for months</div>
+      <div class="gap-pill gap-red">Signal manipulation via coerced favorites</div>
+      <div class="gap-pill gap-orange">Weak genre taxonomy / category spam</div>
+      <div class="gap-pill gap-orange">Personalization limited to "For You" row only</div>
+      <div class="gap-pill gap-yellow">No squad-level or social-graph personalization</div>
+      <div class="gap-pill gap-yellow">No session-intent or context awareness</div>
+    </div>
+
+    <!-- THE 5 IDEAS -->
+    <div class="ideas-section-title" style="margin-top:48px;">6 Improvement Proposals</div>
+
+    <!-- IDEA 1 -->
+    <div class="idea-card" data-color="#00d4ff">
+      <div class="idea-accent" style="background:#00d4ff;"></div>
+      <div class="idea-inner">
+        <div class="idea-header" onclick="toggleIdea(this)">
+          <div class="idea-num" style="color:#00d4ff;">01</div>
+          <div class="idea-header-text">
+            <div class="idea-title">Session-Intent Ranking</div>
+            <div class="idea-tagline">For You knows who you are — this adds what you want <em>right now</em></div>
+          </div>
+          <div class="idea-chevron">▾</div>
+        </div>
+        <div class="idea-body open">
+          <div class="isec">
+            <div class="isec-label">Problem</div>
+            <p class="isec-p">For You knows your long-term taste, but not your current mood. You just lost 3 games in a row, you're on your phone, you have 10 minutes — it's still showing you the same intense 1v1 maps it always does.</p>
+          </div>
+          <div class="isec">
+            <div class="isec-label">The Fix</div>
+            <ul class="isec-list">
+              <li>Long break from the game → show what's new and trending</li>
+              <li>Short session or on mobile → surface quick, casual maps</li>
+              <li>3 recent losses → suggest practice maps</li>
+              <li>Friday evening → push social and party experiences</li>
+            </ul>
+          </div>
+          <div class="iex">Like how Spotify plays mellow indie in the morning and loud stuff at night — same taste, different context.</div>
+          <div class="exp-framework">
+            <div class="exp-label">Experiment</div>
+            <div class="exp-hypothesis">
+              <div class="exp-block-label">Hypothesis</div>
+              <div class="exp-hyp-text">Adding session signals to For You ranking will increase active minutes per Discover click, because players land in maps that fit their current time and mood.</div>
+            </div>
+            <div class="exp-metrics">
+              <div class="exp-primary">
+                <div class="exp-block-label">Primary Metric</div>
+                <div class="exp-metric-name">Avg. active session minutes per Discover click</div>
+                <div class="exp-metric-why">Did the contextually ranked map actually hold their attention?</div>
+              </div>
+              <div class="exp-secondary">
+                <div class="exp-block-label">Also Watch</div>
+                <ul class="exp-sec-list">
+                  <li>Discover CTR</li>
+                  <li>24h same-player return rate</li>
+                  <li>Idle-out rate (60s no-input)</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- IDEA 2 -->
+    <div class="idea-card" data-color="#ef4444">
+      <div class="idea-accent" style="background:#ef4444;"></div>
+      <div class="idea-inner">
+        <div class="idea-header" onclick="toggleIdea(this)">
+          <div class="idea-num" style="color:#ef4444;">02</div>
+          <div class="idea-header-text">
+            <div class="idea-title">Signal Authenticity</div>
+            <div class="idea-tagline">Reward genuine player love — not manufactured metrics</div>
+          </div>
+          <div class="idea-chevron">▾</div>
+        </div>
+        <div class="idea-body open">
+          <div class="isec">
+            <div class="isec-label">Problem</div>
+            <p class="isec-p">Creators put fake loot prompts in their maps. A player tries to pick up what looks like a rare weapon — a popup says "Like &amp; Favorite to support!" They click it, thinking it unlocks something. One map went from #8 to #1 most-favorited in 3 days this way. The algorithm can't tell the difference.</p>
+          </div>
+          <div class="isec">
+            <div class="isec-label">The Fix</div>
+            <ul class="isec-list">
+              <li><strong>Favorited after 15 min of play</strong> → full credit</li>
+              <li><strong>Favorited within 5s of a popup</strong> → discounted</li>
+              <li><strong>10× spike in favorites in 15 min</strong> → flagged for review, not boosted</li>
+              <li><strong>Favorited but never came back</strong> → signal fades over time</li>
+            </ul>
+          </div>
+          <div class="iex">Like how Google ignores links from "link farms" — the context of the action matters, not just the count.</div>
+          <div class="exp-framework">
+            <div class="exp-label">Experiment</div>
+            <div class="exp-hypothesis">
+              <div class="exp-block-label">Hypothesis</div>
+              <div class="exp-hyp-text">Weighting favorites by context will tighten the link between high Satisfaction scores and players actually coming back 30 days later.</div>
+            </div>
+            <div class="exp-metrics">
+              <div class="exp-primary">
+                <div class="exp-block-label">Primary Metric</div>
+                <div class="exp-metric-name">S-score ↔ 30-day return rate correlation</div>
+                <div class="exp-metric-why">If S is a real signal, highly-rated maps should bring players back.</div>
+              </div>
+              <div class="exp-secondary">
+                <div class="exp-block-label">Also Watch</div>
+                <ul class="exp-sec-list">
+                  <li>% of top-100 with fake-spike patterns</li>
+                  <li>New map test-pass rate</li>
+                  <li>Dark-pattern report volume</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- IDEA 3 -->
+    <div class="idea-card" data-color="#7b2dff">
+      <div class="idea-accent" style="background:#7b2dff;"></div>
+      <div class="idea-inner">
+        <div class="idea-header" onclick="toggleIdea(this)">
+          <div class="idea-num" style="color:#7b2dff;">03</div>
+          <div class="idea-header-text">
+            <div class="idea-title">Island Fingerprints</div>
+            <div class="idea-tagline">Know who a new map is for <em>before</em> anyone plays it</div>
+          </div>
+          <div class="idea-chevron">▾</div>
+        </div>
+        <div class="idea-body open">
+          <div class="isec">
+            <div class="isec-label">Problem</div>
+            <p class="isec-p">New maps get tested on random audiences. A great aim-trainer gets shown to LEGO fans, performs badly, and never surfaces again. The algorithm has no idea who a new map is for before anyone plays it.</p>
+          </div>
+          <div class="isec">
+            <div class="isec-label">The Fix — 3 Signals Read at Publish Time</div>
+            <ul class="isec-list">
+              <li><strong>Verse code</strong> → rules extracted automatically: respawns? 1v1? timed rounds? No human labeling needed.</li>
+              <li><strong>Thumbnail</strong> → computer vision detects style: dark/moody? bright/cartoony? weapons visible?</li>
+              <li><strong>Co-play data</strong> → which players consistently play similar maps together?</li>
+            </ul>
+            <p class="isec-p" style="margin-top:10px;">Route the test window to the right audience from day one — not a random one.</p>
+          </div>
+          <div class="iex">Like Spotify's Discover Weekly — it doesn't ask your genres, it reads patterns in what you've already played and finds music that sounds like it.</div>
+          <div class="exp-framework">
+            <div class="exp-label">Experiment</div>
+            <div class="exp-hypothesis">
+              <div class="exp-block-label">Hypothesis</div>
+              <div class="exp-hyp-text">Fingerprint-matched test windows will increase new island CTR because the right players are seeing the map, not a random crowd.</div>
+            </div>
+            <div class="exp-metrics">
+              <div class="exp-primary">
+                <div class="exp-block-label">Primary Metric</div>
+                <div class="exp-metric-name">New island test-window CTR</div>
+                <div class="exp-metric-why">% of test impressions that convert to plays. Higher = right audience.</div>
+              </div>
+              <div class="exp-secondary">
+                <div class="exp-block-label">Also Watch</div>
+                <ul class="exp-sec-list">
+                  <li>New island 7-day survival rate</li>
+                  <li>New creator breakthrough rate (10K plays / 30 days)</li>
+                  <li>Niche genre cross-discovery rate</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- IDEA 4 -->
+    <div class="idea-card" data-color="#22c55e">
+      <div class="idea-accent" style="background:#22c55e;"></div>
+      <div class="idea-inner">
+        <div class="idea-header" onclick="toggleIdea(this)">
+          <div class="idea-num" style="color:#22c55e;">04</div>
+          <div class="idea-header-text">
+            <div class="idea-title">Squad Mode</div>
+            <div class="idea-tagline">Fortnite is social — your Discover feed should be too</div>
+          </div>
+          <div class="idea-chevron">▾</div>
+        </div>
+        <div class="idea-body open">
+          <div class="isec">
+            <div class="isec-label">Problem</div>
+            <p class="isec-p">You're in a party of 4. Everyone sees their own private feed. Someone just picks something, you argue, and you end up on whatever's trending. The only way to coordinate is to read an island code out loud while everyone types it in manually.</p>
+          </div>
+          <div class="isec">
+            <div class="isec-label">The Fix</div>
+            <ul class="isec-list">
+              <li>Detect that you're in a party (already available via lobby state)</li>
+              <li>Show a <strong>"Perfect for Your Squad"</strong> row at the top of Discover</li>
+              <li>Blend everyone's taste to find maps the whole group will enjoy — not just the squad leader's picks</li>
+              <li>Prioritize maps proven to be fun in groups (Epic already tracks "party play %")</li>
+              <li>Learn from outcomes: if all four play a second round, that's a strong signal</li>
+            </ul>
+          </div>
+          <div class="iex">Like finding a restaurant for a group of 8 — you need somewhere everyone can eat, not just your favourite.</div>
+          <div class="exp-framework">
+            <div class="exp-label">Experiment</div>
+            <div class="exp-hypothesis">
+              <div class="exp-block-label">Hypothesis</div>
+              <div class="exp-hyp-text">A squad row reduces time from Discover open to queueing, because the group has a ready shortlist instead of negotiating from scratch.</div>
+            </div>
+            <div class="exp-metrics">
+              <div class="exp-primary">
+                <div class="exp-block-label">Primary Metric</div>
+                <div class="exp-metric-name">Party time-to-first-game (seconds)</div>
+                <div class="exp-metric-why">Direct measure of how much group coordination friction was removed.</div>
+              </div>
+              <div class="exp-secondary">
+                <div class="exp-block-label">Also Watch</div>
+                <ul class="exp-sec-list">
+                  <li>Multi-round play rate per party session</li>
+                  <li>Party session length vs. solo</li>
+                  <li>7-day squad return rate</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- IDEA 5 -->
+    <div class="idea-card" data-color="#f5c518">
+      <div class="idea-accent" style="background:#f5c518;"></div>
+      <div class="idea-inner">
+        <div class="idea-header" onclick="toggleIdea(this)">
+          <div class="idea-num" style="color:#f5c518;">05</div>
+          <div class="idea-header-text">
+            <div class="idea-title">Freshness Decay</div>
+            <div class="idea-tagline">The feed should reflect what's good <em>now</em>, not 6 months ago</div>
+          </div>
+          <div class="idea-chevron">▾</div>
+        </div>
+        <div class="idea-body open">
+          <div class="isec">
+            <div class="isec-label">Problem</div>
+            <p class="isec-p">The same maps have sat at the top for 6+ months. Past scores compound forever — a new map can't compete with islands that have been accumulating A·E·S points for a year. Nothing breaks through.</p>
+          </div>
+          <div class="isec">
+            <div class="isec-label">The Fix — Two Rules</div>
+            <ul class="isec-list">
+              <li><strong>Scores fade slowly</strong> unless fresh engagement keeps them alive. Genre-aware: Halloween maps decay fast after October; timeless aim-trainers decay slowly.</li>
+              <li><strong>Every row reserves 20% of slots</strong> for maps that specific player has never seen — non-negotiable. Candidates scored on quality × taste match × recency.</li>
+            </ul>
+          </div>
+          <div class="iex">Like Reddit's hot page — a post from 2 hours ago with 50 upvotes beats yesterday's post with 200. Recency matters.</div>
+          <div class="exp-framework">
+            <div class="exp-label">Experiment</div>
+            <div class="exp-hypothesis">
+              <div class="exp-block-label">Hypothesis</div>
+              <div class="exp-hyp-text">Decay + exploration budget increases unique islands played per week without satisfaction dropping, because players see fresh content that still matches their taste.</div>
+            </div>
+            <div class="exp-metrics">
+              <div class="exp-primary">
+                <div class="exp-block-label">Primary Metric</div>
+                <div class="exp-metric-name">Unique islands played per user per week</div>
+                <div class="exp-metric-why">If diversity goes up and satisfaction holds, it's working.</div>
+              </div>
+              <div class="exp-secondary">
+                <div class="exp-block-label">Also Watch</div>
+                <ul class="exp-sec-list">
+                  <li>New creator breakthrough rate</li>
+                  <li>Creator concentration in top-50 rows</li>
+                  <li>User satisfaction score (guard metric)</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- IDEA 6 -->
+    <div class="idea-card" data-color="#f97316">
+      <div class="idea-accent" style="background:#f97316;"></div>
+      <div class="idea-inner">
+        <div class="idea-header" onclick="toggleIdea(this)">
+          <div class="idea-num" style="color:#f97316;">06</div>
+          <div class="idea-header-text">
+            <div class="idea-title">UI: Intent, Preview & Exit Rating</div>
+            <div class="idea-tagline">Three experiments to fix the blind-click problem</div>
+          </div>
+          <div class="idea-chevron">▾</div>
+        </div>
+        <div class="idea-body open">
+          <div class="isec">
+            <div class="isec-label">Problem</div>
+            <p class="isec-p">Every Discover click is a guess. You see a title and a static image, and decide. Half the time you load in and leave within 60 seconds. Netflix shows trailers on hover. App stores show screenshots. Fortnite still uses a single static thumbnail.</p>
+          </div>
+          <div class="isec">
+            <div class="isec-label">Three Experiments — Each Independently Testable</div>
+            <ul class="isec-list">
+              <li><strong>A — Intent Selector:</strong> Before the grid, ask "What are you in the mood for?" (Quick Rounds / Practice / Explore / Squad / Chill). One tap. Routes to the right sub-feed and feeds a clean signal into Idea 1.</li>
+              <li><strong>B — Gameplay Preview:</strong> Hover on PC or long-press on mobile → a 6-second muted loop of real gameplay. Creators already submit clips at publish time. Less guessing, better clicks.</li>
+              <li><strong>C — Post-Exit Micro-Rating:</strong> Right after leaving a map, "How was [Island Name]?" thumbs up/down appears in the lobby. One tap. Unmanipulable, fresh, outside the creator's control.</li>
+            </ul>
+          </div>
+          <div class="iex">Netflix's hover-preview increased play rate ~3× for content with a preview — better pre-click information leads to better decisions.</div>
+          <div class="exp-framework">
+            <div class="exp-label">Experiment</div>
+            <div class="exp-hypothesis">
+              <div class="exp-block-label">Hypothesis</div>
+              <div class="exp-hyp-text">The intent selector reduces early-exits because players arrive in maps matching what they actually wanted — not just what was most popular.</div>
+            </div>
+            <div class="exp-metrics">
+              <div class="exp-primary">
+                <div class="exp-block-label">Primary Metric</div>
+                <div class="exp-metric-name">Sub-60s early-exit rate per Discover click</div>
+                <div class="exp-metric-why">Players who load in and immediately leave are the clearest bad-fit signal.</div>
+              </div>
+              <div class="exp-secondary">
+                <div class="exp-block-label">Also Watch</div>
+                <ul class="exp-sec-list">
+                  <li>Intent-selector usage rate</li>
+                  <li>Gameplay preview interaction rate</li>
+                  <li>Post-exit rating completion rate</li>
+                  <li>Second-round play rate</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+        <div style="height:60px;"></div>
+  </div>
+</div>
+<!-- ═══════════════════════════════════════════════════════════════ -->
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modal" onclick="closeModal(event)">
+  <div class="modal">
+    <div class="modal-hero">
+      <div class="modal-hero-bg" id="modal-bg"></div>
+      <div class="modal-hero-overlay"></div>
+      <button class="modal-close" onclick="document.getElementById('modal').classList.remove('open')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="modal-title" id="modal-title"></div>
+      <div class="modal-sub" id="modal-sub"></div>
+      <div class="modal-tags" id="modal-tags"></div>
+      <div class="modal-desc" id="modal-desc"></div>
+      <div class="modal-actions">
+        <button class="modal-play">▶ Play Now</button>
+        <button class="modal-fav" title="Favorite">♡</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  function setChip(el) {
+    document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+    el.classList.add('active');
+  }
+
+  const bgMap = {
+    br:       'linear-gradient(135deg, #1a3a1a 0%, #0d2a0d 50%, #0a1f0a 100%)',
+    racing:   'linear-gradient(135deg, #1a0a2e 0%, #2d0a4e 50%, #0a0a1e 100%)',
+    creative: 'linear-gradient(135deg, #0a1e3e 0%, #0a2a5e 50%, #020a20 100%)',
+    zero:     'linear-gradient(135deg, #1a0000 0%, #3a0000 50%, #0a0000 100%)',
+    rocket:   'linear-gradient(135deg, #0a1a0a 0%, #0a2e0a 50%, #050a05 100%)',
+    box:      'linear-gradient(135deg, #1a1a00 0%, #2e2e00 50%, #0a0a00 100%)',
+    zone:     'linear-gradient(135deg, #001a1a 0%, #002e3a 50%, #000a10 100%)',
+    arena:    'linear-gradient(135deg, #1a0a00 0%, #3a1a00 50%, #0a0500 100%)',
+    party:    'linear-gradient(135deg, #1a001a 0%, #2e002e 50%, #0a000a 100%)',
+    reload:   'linear-gradient(135deg, #00101a 0%, #001a2e 50%, #00050a 100%)',
+    lego:     'linear-gradient(135deg, #1a1000 0%, #2e2000 50%, #0a0800 100%)',
+    music:    'linear-gradient(135deg, #0a001a 0%, #1a003a 50%, #04000a 100%)',
+  };
+
+  function openModal(card) {
+    const title   = card.dataset.title;
+    const creator = card.dataset.creator;
+    const desc    = card.dataset.desc;
+    const tags    = card.dataset.tags.split(',');
+    const bg      = card.dataset.bg;
+
+    document.getElementById('modal-title').textContent = title;
+    document.getElementById('modal-sub').textContent   = `by ${creator}`;
+    document.getElementById('modal-desc').textContent  = desc;
+    document.getElementById('modal-bg').style.background = bgMap[bg] || bgMap['br'];
+
+    const tagsEl = document.getElementById('modal-tags');
+    tagsEl.innerHTML = tags.map(t => `<span class="modal-tag">${t.trim()}</span>`).join('');
+
+    document.getElementById('modal').classList.add('open');
+  }
+
+  function closeModal(e) {
+    if (e.target === document.getElementById('modal')) {
+      document.getElementById('modal').classList.remove('open');
+    }
+  }
+
+  // Nav tab switching — with page routing for Discover and Ideas
+  document.querySelectorAll('.nav-tab').forEach(tab => {
+    tab.addEventListener('click', () => {
+      document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+      tab.classList.add('active');
+
+      const page = tab.dataset.page;
+      if (page === 'ideas') {
+        document.getElementById('page-discover').style.display = 'none';
+        document.getElementById('page-ideas').style.display   = 'block';
+      } else if (page === 'discover') {
+        document.getElementById('page-discover').style.display = 'block';
+        document.getElementById('page-ideas').style.display   = 'none';
+      }
+    });
+  });
+
+  // Idea card collapse/expand
+  function toggleIdea(header) {
+    const body = header.nextElementSibling;
+    const isOpen = body.classList.contains('open');
+    body.classList.toggle('open', !isOpen);
+    header.classList.toggle('collapsed', isOpen);
+  }
+
+  // Fav toggle
+  document.querySelector('.modal-fav').addEventListener('click', function() {
+    this.textContent = this.textContent === '♡' ? '♥' : '♡';
+    this.style.color = this.textContent === '♥' ? '#ef4444' : '';
+  });
+</script>
+</body>
+</html>
